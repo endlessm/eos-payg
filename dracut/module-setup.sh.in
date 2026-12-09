@@ -26,7 +26,11 @@ depends() {
 install() {
     inst @libexecdir@/eos-paygd1
     inst_simple "${systemdsystemunitdir}/eos-paygd-2.service"
-    mkdir -p "${initdir}${systemdsystemconfdir}/basic.target.wants"
+    # Don't use $systemdsystemconfdir: dracut >= 112 only sets it in hostonly
+    # mode, so in a generic initramfs it is empty and the link ends up in
+    # /basic.target.wants, which systemd never reads. $systemdsystemunitdir is
+    # always set.
+    mkdir -p "${initdir}${systemdsystemunitdir}/basic.target.wants"
     ln_r "${systemdsystemunitdir}/eos-paygd-2.service" \
-        "${systemdsystemconfdir}/basic.target.wants/eos-paygd-2.service"
+        "${systemdsystemunitdir}/basic.target.wants/eos-paygd-2.service"
 }
